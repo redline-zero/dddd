@@ -36,11 +36,12 @@ const PIN_KEY = 'profwallet_ios_pin_v1';
 const SYMBOLS: AssetSymbol[] = ['BTC', 'ETH', 'BNB', 'TRX', 'USDT_TRC20', 'TON', 'NOT', 'SOL'];
 
 export default function App() {
-  const [stage, setStage] = useState<'loading' | 'welcome' | 'create_warn' | 'create_words' | 'create_quiz' | 'set_pin' | 'locked' | 'main'>('loading');
-  const [accounts, setAccounts] = useState<WalletAccount[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [pinInput, setPinInput] = useState('');
-  const [savedPin, setSavedPin] = useState<string | null>(null);
+    const [stage, setStage] = useState<'loading' | 'welcome' | 'import' | 'create_warn' | 'create_words' | 'create_quiz' | 'set_pin' | 'locked' | 'main'>('loading');
+    const [stage, setStage] = useState<'loading' | 'welcome' | 'create_warn' | 'create_words' | 'create_quiz' | 'set_pin' | 'locked' | 'main'>('loading');
+    const [accounts, setAccounts] = useState<WalletAccount[]>([]);
+    const [activeIdx, setActiveIdx] = useState(0);
+    const [pinInput, setPinInput] = useState('');
+    const [savedPin, setSavedPin] = useState<string | null>(null);
 
   // Создание / импорт кошелька
   const [draftSecret, setDraftSecret] = useState('');
