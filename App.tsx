@@ -293,32 +293,6 @@ export default function App() {
     );
   }
 
-    if (stage === 'welcome') {
-    return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar style="light" />
-        <View style={styles.center}>
-          <Text style={styles.brand}>Prof<Text style={{ color: '#45aeff' }}>Wallet</Text></Text>
-          <Text style={styles.sub}>Мультивалютный кошелёк для iOS</Text>
-          <TouchableOpacity style={styles.btnPri} onPress={handleStartCreate}>
-            <Text style={styles.btnPriText}>Создать новый кошелёк</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.btnSec}
-            onPress={() => {
-              setDraftSecret('');
-              setDraftKind('seed');
-              setDraftName('Основной');
-              setStage('import');
-            }}
-          >
-            <Text style={styles.btnSecText}>Войти по сид-фразе или ключу</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   if (stage === 'import') {
     return (
       <SafeAreaView style={styles.container}>
