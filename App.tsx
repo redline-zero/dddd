@@ -29,6 +29,7 @@ import {
   validateMnemonic,
   WalletAccount,
 } from './src/crypto/walletEngine';
+import { broadcastTransaction } from './src/crypto/txSender';
 
 const VAULT_KEY = 'profwallet_ios_vault_v1';
 const PIN_KEY = 'profwallet_ios_pin_v1';
