@@ -38,7 +38,6 @@ const SYMBOLS: AssetSymbol[] = ['BTC', 'ETH', 'BNB', 'TRX', 'USDT_TRC20', 'TON',
 
 export default function App() {
     const [stage, setStage] = useState<'loading' | 'welcome' | 'import' | 'create_warn' | 'create_words' | 'create_quiz' | 'set_pin' | 'locked' | 'main'>('loading');
-    const [stage, setStage] = useState<'loading' | 'welcome' | 'create_warn' | 'create_words' | 'create_quiz' | 'set_pin' | 'locked' | 'main'>('loading');
     const [accounts, setAccounts] = useState<WalletAccount[]>([]);
     const [activeIdx, setActiveIdx] = useState(0);
     const [pinInput, setPinInput] = useState('');
