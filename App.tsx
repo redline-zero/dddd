@@ -293,24 +293,91 @@ export default function App() {
     );
   }
 
-  if (stage === 'create_warn') {
+    if (stage === 'welcome') {
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.center}>
-          <Text style={styles.h2}>Возьмите ручку и бумагу</Text>
-          <View style={styles.warnBox}>
-            <Text style={styles.warnText}>
-              Запишите 12 слов по порядку. Не фотографируйте их и не храните в заметках — это единственный способ восстановить доступ к средствам.
-            </Text>
-          </View>
-          <TouchableOpacity style={styles.btnPri} onPress={() => setStage('create_words')}>
-            <Text style={styles.btnPriText}>Я готов записать</Text>
+          <Text style={styles.brand}>Prof<Text style={{ color: '#45aeff' }}>Wallet</Text></Text>
+          <Text style={styles.sub}>Мультивалютный кошелёк для iOS</Text>
+          <TouchableOpacity style={styles.btnPri} onPress={handleStartCreate}>
+            <Text style={styles.btnPriText}>Создать новый кошелёк</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.btnSec} onPress={() => setStage(accounts.length ? 'main' : 'welcome')}>
-            <Text style={styles.btnSecText}>Отмена</Text>
+          <TouchableOpacity
+            style={styles.btnSec}
+            onPress={() => {
+              setDraftSecret('');
+              setDraftKind('seed');
+              setDraftName('Основной');
+              setStage('import');
+            }}
+          >
+            <Text style={styles.btnSecText}>Войти по сид-фразе или ключу</Text>
           </TouchableOpacity>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (stage === 'import') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar style="light" />
+        <ScrollView contentContainerStyle={styles.center}>
+          <Text style={styles.h2}>Импорт кошелька</Text>
+          <Text style={styles.sub}>Выберите способ входа</Text>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, width: '100%' }}>
+            {([
+              { id: 'seed', label: 'Сид-фраза' },
+              { id: 'key', label: 'Приватный ключ' },
+              { id: 'watch', label: 'Просмотр' },
+            ] as const).map((m) => (
+              <TouchableOpacity
+                key={m.id}
+                style={[styles.feePill, draftKind === m.id && styles.feePillActive]}
+                onPress={() => setDraftKind(m.id)}
+              >
+                <Text style={styles.feePillText}>{m.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TextInput
+            style={[styles.input, { height: 84 }]}
+            multiline
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={draftSecret}
+            onChangeText={setDraftSecret}
+            placeholder={
+              draftKind === 'seed'
+                ? 'Введите 12 или 24 слова...'
+                : draftKind === 'key'
+                ? 'Введите 64 HEX-символа ключа...'
+                : 'Вставьте публичный адрес (bc1q..., 0x..., T..., UQ...)'
+            }
+            placeholderTextColor="#64748b"
+          />
+
+          <TouchableOpacity
+            style={styles.btnPri}
+            onPress={() => {
+              if (!draftSecret.trim()) return Alert.alert('Ошибка', 'Заполните поле ввода');
+              if (draftKind === 'seed' && !validateMnemonic(draftSecret)) {
+                return Alert.alert('Ошибка проверки', 'Неверная контрольная сумма сид-фразы BIP-39!');
+              }
+              setPinInput('');
+              setStage('set_pin');
+            }}
+          >
+            <Text style={styles.btnPriText}>Продолжить</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.btnSec} onPress={() => setStage('welcome')}>
+            <Text style={styles.btnSecText}>Назад</Text>
+          </TouchableOpacity>
+        </ScrollView>
       </SafeAreaView>
     );
   }
