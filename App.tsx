@@ -762,7 +762,7 @@ export default function App() {
       </View>
       {/* ================= МОДАЛЬНЫЕ ОКНА ================= */}
 
-      {/* 1. Отправка с настройкой комиссии */}
+            {/* 1. Отправка с настройкой комиссии */}
       <Modal visible={modalSend} animationType="slide" transparent>
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>
@@ -835,19 +835,32 @@ export default function App() {
 
             <TouchableOpacity
               style={styles.btnPri}
-              onPress={() => {
-                if (activeAccount?.kind === 'watch') return Alert.alert('Ошибка', 'В режиме просмотра отправка запрещена');
+              onPress={async () => {
+                if (!activeAccount || activeAccount.kind === 'watch') {
+                  return Alert.alert('Ошибка', 'В режиме просмотра отправка запрещена');
+                }
                 const amt = parseFloat(sendAmount);
                 if (!sendTo.trim()) return Alert.alert('Ошибка', 'Укажите адрес получателя');
                 if (!(amt > 0)) return Alert.alert('Ошибка', 'Введите корректную сумму');
                 if (amt > (balances[selectedAsset] || 0)) return Alert.alert('Ошибка', 'Недостаточно средств на балансе');
-                Alert.alert(
-                  'Транзакция подписана',
-                  `Перевод ${amt} ${selectedAsset.replace('_TRC20', '')} на адрес ${sendTo.slice(0, 12)}… отправлен в сеть (${estimateNetworkFee(selectedAsset, feeSpeed)}).`
-                );
-                setSendTo('');
-                setSendAmount('');
-                setModalSend(false);
+
+                try {
+                  const txHash = await broadcastTransaction(activeAccount, selectedAsset, sendTo, sendAmount, feeSpeed);
+                  setSendTo('');
+                  setSendAmount('');
+                  setModalSend(false);
+                  loadMarketAndBalances();
+                  Alert.alert(
+                    'Транзакция отправлена в сеть!',
+                    `Хэш транзакции:\n${txHash}`,
+                    [
+                      { text: 'Открыть в обозревателе', onPress: () => Linking.openURL(ASSET_META[selectedAsset].explorerTx(txHash)) },
+                      { text: 'Готово' },
+                    ]
+                  );
+                } catch (e: any) {
+                  Alert.alert('Ошибка отправки', e.message || 'Не удалось выполнить перевод');
+                }
               }}
             >
               <Text style={styles.btnPriText}>Подписать и отправить</Text>
